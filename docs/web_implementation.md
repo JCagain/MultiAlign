@@ -72,3 +72,30 @@
 
 1. 本地若需同步修改 `D:\Dev\ContextVocab` 并实时预览效果，可临时将 `package.json` 改为 `"context-vocab": "file:../ContextVocab"` 并运行 `npm.cmd install`。
 2. 联调通过后，务必先在 `ContextVocab` 提交并推送新 tag，再将 MultiAlign 的 `package.json` 改回 `"https://github.com/JCAgain/ContextVocab/archive/refs/tags/vX.Y.Z.tar.gz"` 并重新 `npm.cmd install` 锁定 `package-lock.json` 后再提交推送（`file:../ContextVocab` 不能在单仓 CI 中直接构建）。
+
+---
+
+## 5. `v1.0.1` 对齐 `context-vocab@2.1.4` 实施记录（2026-12-14）
+
+### 5.1 依赖版本锁定说明
+
+- 上游 `ContextVocab` 的 `main` 分支已更新至 `2.1.4`（提交 `fb842a865eeee9fd3b4d9ebdbd582bd5860e164d`），但 GitHub 尚未推送 `v2.1.4` tag（远端最新 tag 仍为 `v2.1.1`）。
+- 为确保本地与 GitHub Actions `npm ci` 均可稳定安装并校验完整性，本次在 `package.json` 中锁定该 `v2.1.4` 提交归档地址：`https://github.com/JCAgain/ContextVocab/archive/fb842a865eeee9fd3b4d9ebdbd582bd5860e164d.tar.gz`，并刷新 `package-lock.json`（`node_modules/context-vocab/package.json` 版本已核对为 `2.1.4`）。后续若上游补推 `v2.1.4` tag，可按第 4.1 节切换回 `refs/tags/v2.1.4.tar.gz`。
+
+### 5.2 宿主侧对齐改动（覆盖 `v2.1.2 → v2.1.4` 变更）
+
+1. **路由信号双向同步（`src/ui/router.ts`）**：
+   - `context-vocab@2.1.3+` 中 `ReviewPage`（`?mode=due|new`）、`WordbookPage`（筛选/排序查询参数）与 `EntryDetailPage`（上一个/下一个词与返回原列表视图）均依赖内部 `currentRoute` 信号。
+   - 在 `initRouterListener()` 与 `navigateReader()` 中同步更新 `context-vocab` 的 `currentRoute` 信号，并在 `parseHashRoute` 中解析 `review` 的 `mode` 参数，确保刷新、前进/后退及宿主导航后状态一致。
+2. **顶栏导航与同步状态对齐（`src/ui/Shell.tsx`）**：
+   - 同步 `context-vocab@2.1.3/2.1.4` 顶栏调整：移除独立的「背单词」顶栏按钮，将 `/review` 路由归入「生词本」标签高亮范围（在「生词本」页工具栏直接通过复选框选择范围并点击「到期复习」/「学习新词」）。
+   - 同步状态徽章在 `kind === 'pending' && lastSyncAt === 0 && pendingCount === 0` 时显示「等待首次同步」，避免显示「待同步 (0)」。
+3. **启动加载、存储异常与页面错误边界（`src/ui/Shell.tsx`、`src/main.tsx`）**：
+   - 接入 `context-vocab@2.1.3` 新增导出的 `PageErrorBoundary`，以完整路由（`JSON.stringify(route)`）为 `key` 包裹主区域，切路由自动重置错误状态。
+   - 启动时先渲染 `<Shell loading />`，待 `bootstrapVocab`（含 `verifyStorageReady`、`repairLocalData` 与初始刷新）完成后再渲染主界面；若 `fatalStorageErrorSignal` 有值则展示存储不可用提示页。
+
+### 5.3 验证结果
+
+- `npm.cmd run typecheck`：退出码 `0`。
+- `npm.cmd test`：8 个测试文件共 25 条用例全部通过。
+- `npm.cmd run build`：`87` 个模块构建成功，生成 `dist/` 及 PWA `sw.js`。

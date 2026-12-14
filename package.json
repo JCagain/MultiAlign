@@ -1,7 +1,7 @@
 {
   "name": "multialign",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "scripts": {
     "postinstall": "node scripts/copy-pdfjs-assets.mjs",
@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@preact/signals": "^2.0.0",
-    "context-vocab": "https://github.com/JCAgain/ContextVocab/archive/refs/tags/v2.1.1.tar.gz",
+    "context-vocab": "https://github.com/JCAgain/ContextVocab/archive/fb842a865eeee9fd3b4d9ebdbd582bd5860e164d.tar.gz",
     "idb": "^8.0.2",
     "jszip": "^3.10.1",
     "pdfjs-dist": "^4.10.38",

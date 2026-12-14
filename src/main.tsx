@@ -38,7 +38,7 @@ initRouterListener()
 // 6. Render Shell (with <LookupModalHost /> & <Toast />) and bootstrapVocab
 const root = document.getElementById('app')
 if (root) {
-  render(<Shell />, root)
+  render(<Shell loading />, root)
 }
 
 void bootstrapVocab({
@@ -60,5 +60,9 @@ void bootstrapVocab({
     getJumpToSourceState: (occ) => getBookJumpState(occ),
     onJumpToSource: (occ) => jumpToBookOccurrence(occ),
     renderExtraAppearance: () => <ReaderLineHeightControl />
+  }
+}).finally(() => {
+  if (root) {
+    render(<Shell />, root)
   }
 })

@@ -1,4 +1,4 @@
-# 多语对照阅读与文本对齐工具 · MultiAlign (v1.0.0)
+# 多语对照阅读与文本对齐工具 · MultiAlign (v1.0.1)
 
 一个部署在 GitHub Pages（[https://jcagain.github.io/MultiAlign/](https://jcagain.github.io/MultiAlign/)）上的纯静态多语对照阅读与文本对齐网页：在电脑端导入同一作品的多个语言 / 多个版本（TXT / PDF / EPUB / 粘贴），自动完成段落与句子级对齐并支持人工修正；在电脑 / 平板 / 手机上对照阅读，并在英文原文中直接划词唤起 `context-vocab` 查词保存、复习与跳回原文。
 
@@ -13,7 +13,7 @@
   - 支持章节分页（超 300 组按二级或每 100 组拆页）及无章节书每 100 组自动分页；
   - 上下堆叠排版、版本三态显隐（常显 / 点击展开 / 隐藏）、分书配色、字号与全局行距（`--reader-line-height`）调节及防抖阅读进度同步；
   - 支持 `@media print` 导出纯净版面（自动展开点击展开版本、隐藏隐藏版本、移除生词下划线）。
-- **内嵌 `context-vocab@2.1.1` 生词本与背词**：
+- **内嵌 `context-vocab@2.1.4` 生词本与背词**：
   - 第一版开放英文（`en` / `en-*`）正文划词（单句最多 20 词），支持多版本对照句预选与相邻多句手动修改；
   - 书内下划线回显与点击详情浮卡，条目详情与复习背面支持折叠查看全部版本对照句并一键「跳转原文」。
 - **多端同步与 PWA**：通过个人 GitHub 私有数据仓库同步书籍、书架索引、阅读进度与生词本；支持 JSON 备份导出/导入与 PWA 安装。
@@ -57,7 +57,7 @@ npm run build       # 构建生产静态产物（dist/）
 
 ## 上游 `context-vocab` 依赖说明
 
-- 本项目通过 [package.json](file:///d:/Dev/MultiAlign/package.json) 锁定 `context-vocab` 的 GitHub tag 归档包 URL（当前 `v2.1.1`，带 `sha512` 校验）。
+- 本项目通过 [package.json](file:///d:/Dev/MultiAlign/package.json) 锁定 `context-vocab` 的 GitHub 归档包 URL（当前 `v2.1.4` / commit `fb842a8`，带 `sha512` 校验）。
 - 后续上游发版升级步骤见 [docs/web_implementation.md](file:///d:/Dev/MultiAlign/docs/web_implementation.md) 第 4 章。
 
 ## GitHub 私有数据仓库与 `ContextVocab` 互通说明

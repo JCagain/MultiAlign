@@ -2,8 +2,10 @@ import type { VNode } from 'preact'
 import { useEffect, useState } from 'preact/hooks'
 import {
   EntryDetailPage,
+  fatalStorageErrorSignal,
   HomePage,
   LookupModalHost,
+  PageErrorBoundary,
   ReviewPage,
   SettingsPage,
   syncStatusSignal,
@@ -22,9 +24,10 @@ import { ReaderPage } from './ReaderPage'
 import { ReviewAlignPage } from './ReviewAlignPage'
 import { currentRouteSignal, navigateReader } from './router'
 
-export function Shell(): VNode {
+export function Shell({ loading }: { loading?: boolean } = {}): VNode {
   const route = currentRouteSignal.value
   const syncStatus = syncStatusSignal.value
+  const fatalErr = fatalStorageErrorSignal.value
   const [isDesktop, setIsDesktop] = useState(
     typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
   )
@@ -42,8 +45,10 @@ export function Shell(): VNode {
     route.name === 'reader' ||
     route.name === 'reviewAlign'
   const isWordbooksActive =
-    route.name === 'wordbooks' || route.name === 'wordbook' || route.name === 'entry'
-  const isReviewActive = route.name === 'review'
+    route.name === 'wordbooks' ||
+    route.name === 'wordbook' ||
+    route.name === 'entry' ||
+    route.name === 'review'
   const isSettingsActive = route.name === 'settings'
 
   const syncBadgeText =
@@ -54,10 +59,34 @@ export function Shell(): VNode {
         : syncStatus.kind === 'offline'
           ? '离线'
           : syncStatus.kind === 'pending'
-            ? `待同步 (${syncStatus.pendingCount})`
+            ? syncStatus.lastSyncAt === 0 && syncStatus.pendingCount === 0
+              ? '等待首次同步'
+              : `待同步 (${syncStatus.pendingCount})`
             : syncStatus.kind === 'synced'
               ? '已同步'
               : '未配置同步'
+
+  if (fatalErr) {
+    return (
+      <div className="ma-shell">
+        <main className="ma-main">
+          <div className="card stack">
+            <h2 style={{ margin: 0 }}>本地存储不可用</h2>
+            <p className="muted" style={{ margin: 0 }}>{fatalErr.message}</p>
+            <div>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => window.location.reload()}
+              >
+                刷新页面
+              </button>
+            </div>
+          </div>
+        </main>
+      </div>
+    )
+  }
 
   return (
     <div className="ma-shell">
@@ -83,13 +112,6 @@ export function Shell(): VNode {
             </button>
             <button
               type="button"
-              className={`ma-nav-btn ${isReviewActive ? 'is-active' : ''}`}
-              onClick={() => navigateReader('/review')}
-            >
-              背单词
-            </button>
-            <button
-              type="button"
               className={`ma-nav-btn ${isSettingsActive ? 'is-active' : ''}`}
               onClick={() => navigateReader('/settings')}
             >
@@ -106,40 +128,46 @@ export function Shell(): VNode {
       </header>
 
       <main className="ma-main">
-        {route.name === 'books' && <BookshelfPage isDesktop={isDesktop} />}
-        {route.name === 'import' && <ImportPage isDesktop={isDesktop} />}
-        {route.name === 'reader' && (
-          <ReaderPage
-            bookId={route.bookId}
-            initialSegId={route.segId}
-            isDesktop={isDesktop}
-          />
-        )}
-        {route.name === 'reviewAlign' && (
-          <ReviewAlignPage bookId={route.bookId} isDesktop={isDesktop} />
-        )}
-        {route.name === 'wordbooks' && <HomePage />}
-        {route.name === 'wordbook' && <WordbookPage wordbookId={route.wordbookId} />}
-        {route.name === 'entry' && (
-          <EntryDetailPage
-            entryId={route.entryId}
-            renderExtraRefs={(occ) => <ExternalBookRefs occ={occ} />}
-            getJumpToSourceState={getBookJumpState}
-            onJumpToSource={jumpToBookOccurrence}
-          />
-        )}
-        {route.name === 'review' && (
-          <ReviewPage
-            initialWordbookId={route.wordbookId}
-            renderExtraRefs={(occ) => <ExternalBookRefs occ={occ} />}
-            getJumpToSourceState={getBookJumpState}
-            onJumpToSource={jumpToBookOccurrence}
-          />
-        )}
-        {route.name === 'settings' && (
-          <SettingsPage
-            renderExtraAppearance={() => <ReaderLineHeightControl />}
-          />
+        {loading ? (
+          <p role="status">加载中...</p>
+        ) : (
+          <PageErrorBoundary key={JSON.stringify(route)}>
+            {route.name === 'books' && <BookshelfPage isDesktop={isDesktop} />}
+            {route.name === 'import' && <ImportPage isDesktop={isDesktop} />}
+            {route.name === 'reader' && (
+              <ReaderPage
+                bookId={route.bookId}
+                initialSegId={route.segId}
+                isDesktop={isDesktop}
+              />
+            )}
+            {route.name === 'reviewAlign' && (
+              <ReviewAlignPage bookId={route.bookId} isDesktop={isDesktop} />
+            )}
+            {route.name === 'wordbooks' && <HomePage />}
+            {route.name === 'wordbook' && <WordbookPage wordbookId={route.wordbookId} />}
+            {route.name === 'entry' && (
+              <EntryDetailPage
+                entryId={route.entryId}
+                renderExtraRefs={(occ) => <ExternalBookRefs occ={occ} />}
+                getJumpToSourceState={getBookJumpState}
+                onJumpToSource={jumpToBookOccurrence}
+              />
+            )}
+            {route.name === 'review' && (
+              <ReviewPage
+                initialWordbookId={route.wordbookId}
+                renderExtraRefs={(occ) => <ExternalBookRefs occ={occ} />}
+                getJumpToSourceState={getBookJumpState}
+                onJumpToSource={jumpToBookOccurrence}
+              />
+            )}
+            {route.name === 'settings' && (
+              <SettingsPage
+                renderExtraAppearance={() => <ReaderLineHeightControl />}
+              />
+            )}
+          </PageErrorBoundary>
         )}
       </main>
 

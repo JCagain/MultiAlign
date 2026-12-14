@@ -1,5 +1,9 @@
 import { signal } from '@preact/signals'
-import type { Route as VocabRoute } from 'context-vocab'
+import {
+  currentRoute as vocabCurrentRoute,
+  parseHash as parseVocabHash,
+  type Route as VocabRoute
+} from 'context-vocab'
 
 export type ReaderRoute =
   | { name: 'books' }
@@ -9,7 +13,7 @@ export type ReaderRoute =
   | { name: 'wordbooks' }
   | { name: 'wordbook'; wordbookId: string }
   | { name: 'entry'; entryId: string }
-  | { name: 'review'; wordbookId?: string }
+  | { name: 'review'; wordbookId?: string; mode?: 'new' | 'due' }
   | { name: 'settings' }
 
 export function parseHashRoute(hash: string): ReaderRoute {
@@ -48,7 +52,12 @@ export function parseHashRoute(hash: string): ReaderRoute {
     return { name: 'entry', entryId: decodeURIComponent(entryMatch[1]) }
   }
   if (path === '/review') {
-    return { name: 'review', wordbookId: params.get('wordbook') ?? undefined }
+    const mode = params.get('mode')
+    return {
+      name: 'review',
+      wordbookId: params.get('wordbook') ?? undefined,
+      ...(mode === 'new' || mode === 'due' ? { mode } : {})
+    }
   }
   if (path === '/settings') {
     return { name: 'settings' }
@@ -65,6 +74,7 @@ let listenerAttached = false
 export function initRouterListener(): void {
   if (typeof window === 'undefined' || listenerAttached) return
   listenerAttached = true
+  vocabCurrentRoute.value = parseVocabHash(window.location.hash)
   window.addEventListener('hashchange', () => {
     const parsed = parseHashRoute(window.location.hash)
     if (window.location.hash === '#/add') {
@@ -72,6 +82,7 @@ export function initRouterListener(): void {
       return
     }
     currentRouteSignal.value = parsed
+    vocabCurrentRoute.value = parseVocabHash(window.location.hash)
   })
 }
 
@@ -83,6 +94,7 @@ export function navigateReader(path: string): void {
       window.location.hash = targetHash
     }
     currentRouteSignal.value = parseHashRoute(targetHash)
+    vocabCurrentRoute.value = parseVocabHash(targetHash)
   }
 }
 
